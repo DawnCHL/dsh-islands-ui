@@ -161,8 +161,64 @@ body[data-islands-ui] :focus-visible {
   line-height: 18px;
 }
 
-.isl-settingsPage .isl-prefRow:first-of-type {
-  margin-top: 12px;
+/* Master switch: one standalone card above the grouped settings. */
+.isl-settingsMaster {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-3);
+}
+
+.isl-settingsMasterTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.isl-settingsMasterDesc {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Grouped settings: a heading (accent bar + subtitle) opens each layer. The
+   heading's top hairline replaces the previous row's bottom hairline so the
+   section break stays a single line. */
+.isl-settingsPage .isl-prefRow:has(+ .isl-settingsGroupHead) {
+  border-bottom: 0;
+}
+
+.isl-settingsGroupHead {
+  margin: 26px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+
+.isl-settingsGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.isl-settingsGroupTitle::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--dsw-alias-state-business-primary);
 }
 
 /* Detected DSH release + sidebar dialect: diagnosis for support reports. */

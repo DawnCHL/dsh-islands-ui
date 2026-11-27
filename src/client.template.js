@@ -37,12 +37,15 @@ window.__ModuleLoader__.load({
       IconWarningTriangleOutlineRegular,
     } = require('@deepseek-ai/dsh-client-ui-primitives');
     /*__HOST_RUNTIME__*/
+    /*__LUCIDE_ICONS__*/
+    /*__WORKSPACE_ICONS__*/
     /*__CARET_MODULE__*/
     /*__FOOT_MODULE__*/
     /*__FOOTER_MODULE__*/
     /*__COLLAPSE_MODULE__*/
     /*__COMPAT_GATE_MODULE__*/
     /*__YIELD_MODULE__*/
+    /*__PLUGIN_VERSION__*/
     const CSS = '__ISLANDS_CSS__';
 
     const ATTRIBUTE = SKIN_ATTR;
@@ -89,6 +92,27 @@ window.__ModuleLoader__.load({
         workspace: '工作区',
         pinned: '置顶',
         untitled: '未命名会话',
+        changeWorkspaceIcon: '更改图标…',
+        iconDialogTitle: '工作区图标',
+        iconDialogHint: '图标来自Lucide',
+        iconBrandAria: '打开 dsh-islands-ui 设置',
+        iconSearch: '搜索图标…',
+        iconNoResults: '没有匹配的图标',
+        iconDefault: '默认',
+        iconReset: '恢复默认',
+        iconCancel: '取消',
+        iconSave: '保存',
+        workspaceIconsBulkTitle: '统一工作区图标',
+        workspaceIconsBulkDesc:
+          '一键把所有工作区的图标改成 folder；之后仍可单独修改任何一个工作区。',
+        workspaceIconsBulkButton: '全部改为 folder',
+        workspaceIconsBulkConfirmTitle: '把所有工作区图标改为 folder？',
+        workspaceIconsBulkConfirmDesc:
+          '会覆盖每个工作区当前的图标。此操作可随时再次执行。',
+        workspaceIconsBulkConfirm: '确认修改',
+        workspaceIconsBulkCancel: '取消',
+        workspaceIconsBulkDone: '已更新 {count} 个工作区',
+        workspaceIconsBulkEmpty: '没有找到工作区',
         locate: '定位到会话',
         unpin: '取消置顶',
         schedules: '自动化任务',
@@ -101,6 +125,9 @@ window.__ModuleLoader__.load({
         noExtras: '左侧栏还没有图标',
         enable: '启用 Islands 界面',
         enableDesc: '关闭后立即恢复 DSH 默认外观，设置会保留。',
+        settingsGroupBasic: '基础设置',
+        settingsGroupInput: '输入设置',
+        settingsGroupIcons: '图标设置',
         accent: '强调色',
         accentDesc: '用于选中状态、滑块、发送按钮等。',
         accentDefault: '跟随主题',
@@ -157,6 +184,7 @@ window.__ModuleLoader__.load({
         compatDismiss: '关闭提示',
         compatDetected: '检测到 DSH',
         compatStructure: '侧栏结构',
+        pluginVersion: 'Islands UI 版本',
         compatStructureFlat: '平铺',
         compatStructureScroll: '滚动容器',
         yieldTitle: '皮肤已临时让位',
@@ -186,6 +214,27 @@ window.__ModuleLoader__.load({
         workspace: 'Workspace',
         pinned: 'Pinned',
         untitled: 'Untitled session',
+        changeWorkspaceIcon: 'Change icon…',
+        iconDialogTitle: 'Workspace icon',
+        iconDialogHint: 'Icons from Lucide',
+        iconBrandAria: 'Open dsh-islands-ui settings',
+        iconSearch: 'Search icons…',
+        iconNoResults: 'No matching icons',
+        iconDefault: 'Default',
+        iconReset: 'Reset to default',
+        iconCancel: 'Cancel',
+        iconSave: 'Save',
+        workspaceIconsBulkTitle: 'Set all workspace icons',
+        workspaceIconsBulkDesc:
+          'Set every workspace icon to folder in one click; any workspace can still be changed individually afterwards.',
+        workspaceIconsBulkButton: 'Set all to folder',
+        workspaceIconsBulkConfirmTitle: 'Set every workspace icon to folder?',
+        workspaceIconsBulkConfirmDesc:
+          "This overwrites each workspace's current icon. You can run it again at any time.",
+        workspaceIconsBulkConfirm: 'Change all',
+        workspaceIconsBulkCancel: 'Cancel',
+        workspaceIconsBulkDone: 'Updated {count} workspaces',
+        workspaceIconsBulkEmpty: 'No workspaces found',
         locate: 'Reveal in workspace',
         unpin: 'Unpin session',
         schedules: 'Automation',
@@ -198,6 +247,9 @@ window.__ModuleLoader__.load({
         noExtras: 'No icons on the left rail',
         enable: 'Enable Islands UI',
         enableDesc: 'Turn off to restore the default appearance immediately; your settings are kept.',
+        settingsGroupBasic: 'Basic settings',
+        settingsGroupInput: 'Input settings',
+        settingsGroupIcons: 'Icon settings',
         accent: 'Accent color',
         accentDesc: 'Used for selected states, sliders, the send button and more.',
         accentDefault: 'Follow theme',
@@ -256,6 +308,7 @@ window.__ModuleLoader__.load({
         compatDismiss: 'Dismiss',
         compatDetected: 'Detected DSH',
         compatStructure: 'Sidebar structure',
+        pluginVersion: 'Islands UI version',
         compatStructureFlat: 'flat',
         compatStructureScroll: 'scroll containers',
         yieldTitle: 'Skin stepped aside',
@@ -368,9 +421,40 @@ window.__ModuleLoader__.load({
       } catch {
         /* private mode: the choice still applies for this page. */
       }
+      if (!enabled) closeWorkspaceIconDialog();
       syncAttribute();
       syncCaretOverlay();
       for (const listener of listeners) listener();
+    }
+
+    /**
+     * The workspace-icon picker: one occurrence at a time. The workspace row's
+     * context-menu action opens it; the overlay entry below renders it.
+     */
+    let workspaceIconDialog = null;
+    const workspaceIconDialogListeners = new Set();
+    let workspaceIconDialogSeq = 0;
+
+    function openWorkspaceIconDialog(workspaceId, displayTitle) {
+      if (!enabled || skinSuspended) return;
+      workspaceIconDialogSeq += 1;
+      workspaceIconDialog = { workspaceId, displayTitle, seq: workspaceIconDialogSeq };
+      for (const listener of workspaceIconDialogListeners) listener();
+    }
+
+    function closeWorkspaceIconDialog() {
+      if (workspaceIconDialog === null) return;
+      workspaceIconDialog = null;
+      for (const listener of workspaceIconDialogListeners) listener();
+    }
+
+    function subscribeWorkspaceIconDialog(listener) {
+      workspaceIconDialogListeners.add(listener);
+      return () => workspaceIconDialogListeners.delete(listener);
+    }
+
+    function getWorkspaceIconDialogSnapshot() {
+      return workspaceIconDialog;
     }
 
     function readModelOverride() {
@@ -2485,6 +2569,219 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * One Lucide glyph from the skin's palette. The SVG body is static,
+     * build-time path data, so `dangerouslySetInnerHTML` carries no user input.
+     */
+    function LucideGlyph({ name, size = 16 }) {
+      const icon = LUCIDE_BY_NAME.get(name);
+      if (icon === undefined) return null;
+      // Lucide's icon nodes carry only geometry: the stroke lives on the
+      // wrapper, so the glyph follows the row color like the product set does.
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: icon.viewBox,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+        focusable: 'false',
+        'data-icon': `lucide-${name}`,
+        dangerouslySetInnerHTML: { __html: icon.body },
+      });
+    }
+
+    /** The shared context menu's row glyph for "Change icon". */
+    function WorkspaceIconMenuGlyph({ size = 14 }) {
+      return h(LucideGlyph, { name: 'palette', size });
+    }
+
+    /**
+     * Pick a workspace icon. The dialog owns a draft selection; Save writes it
+     * (empty means "restore the native folder") and Cancel discards it.
+     */
+    function WorkspaceIconDialog({ state, copy }) {
+      const [query, setQuery] = React.useState('');
+      // "Restore default" always means the native folder: a Workspace without
+      // a stored choice shows the host's own glyph.
+      const defaultIcon = '';
+      const [selected, setSelected] = React.useState(
+        () => storedWorkspaceIcon(state.workspaceId) ?? defaultIcon,
+      );
+      const inputRef = React.useRef(null);
+      const dialogRef = React.useRef(null);
+
+      React.useEffect(() => {
+        inputRef.current?.focus();
+      }, []);
+
+      React.useEffect(() => {
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          closeWorkspaceIconDialog();
+        };
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => window.removeEventListener('keydown', onKeyDown, true);
+      }, []);
+
+      const needle = query.trim().toLowerCase();
+      const icons = needle === ''
+        ? LUCIDE_ICONS
+        : LUCIDE_ICONS.filter((icon) => icon.name.includes(needle));
+      const dismiss = () => closeWorkspaceIconDialog();
+      // Keep Tab inside the dialog: search, the grid and the footer buttons.
+      const cycleFocus = (event) => {
+        if (event.key !== 'Tab' || dialogRef.current === null) return;
+        const targets = [...dialogRef.current.querySelectorAll('button:not(:disabled), input')];
+        if (targets.length === 0) return;
+        const first = targets[0];
+        const last = targets[targets.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+      const save = () => {
+        applyWorkspaceIcon(state.workspaceId, selected === '' ? null : selected);
+        closeWorkspaceIconDialog();
+      };
+
+      return ReactDOM.createPortal(
+        h(
+          'div',
+          {
+            className: 'isl-wsIconMask',
+            role: 'presentation',
+            onMouseDown: (event) => {
+              if (event.target === event.currentTarget) dismiss();
+            },
+          },
+          h(
+            'div',
+            {
+              ref: dialogRef,
+              className: 'isl-wsIconDialog',
+              role: 'dialog',
+              'aria-modal': 'true',
+              'aria-labelledby': 'isl-wsIconTitle',
+              onKeyDown: cycleFocus,
+            },
+            h(
+              'div',
+              { className: 'isl-wsIconHead' },
+              h(
+                'span',
+                { className: 'isl-wsIconPreview', 'aria-hidden': true },
+                selected === ''
+                  ? h('span', { className: 'isl-wsIconPreviewDefault' }, copy.iconDefault)
+                  : h(LucideGlyph, { name: selected, size: 22 }),
+              ),
+              h(
+                'div',
+                { className: 'isl-wsIconHeading' },
+                h(
+                  'div',
+                  { className: 'isl-wsIconTitleRow' },
+                  h('div', { className: 'isl-wsIconTitle', id: 'isl-wsIconTitle' }, copy.iconDialogTitle),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'isl-wsIconBrand',
+                      'aria-label': copy.iconBrandAria,
+                      onClick: () => {
+                        closeWorkspaceIconDialog();
+                        openSettings({ section: 'Islands UI' });
+                      },
+                    },
+                    'dsh-islands-ui',
+                  ),
+                ),
+                h('div', { className: 'isl-wsIconHint' }, copy.iconDialogHint),
+              ),
+            ),
+            h('input', {
+              ref: inputRef,
+              className: 'isl-wsIconSearch',
+              type: 'search',
+              value: query,
+              placeholder: copy.iconSearch,
+              'aria-label': copy.iconSearch,
+              autoComplete: 'off',
+              spellCheck: false,
+              onChange: (event) => setQuery(event.target.value),
+            }),
+            icons.length === 0
+              ? h('div', { className: 'isl-wsIconEmpty' }, copy.iconNoResults)
+              : h(
+                  'div',
+                  { className: 'isl-wsIconGrid', role: 'group', 'aria-label': copy.iconDialogTitle },
+                  icons.map((icon) =>
+                    h(
+                      'button',
+                      {
+                        key: icon.name,
+                        type: 'button',
+                        className: 'isl-wsIconCell' + (selected === icon.name ? ' is-selected' : ''),
+                        title: icon.name,
+                        'aria-label': icon.name,
+                        'aria-pressed': selected === icon.name,
+                        onClick: () => setSelected(icon.name),
+                      },
+                      h(LucideGlyph, { name: icon.name, size: 18 }),
+                    ),
+                  ),
+                ),
+            h(
+              'div',
+              { className: 'isl-wsIconFoot' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'isl-wsIconBtn',
+                  disabled: selected === defaultIcon,
+                  onClick: () => setSelected(defaultIcon),
+                },
+                copy.iconReset,
+              ),
+              h(
+                'div',
+                { className: 'isl-wsIconActions' },
+                h('button', { type: 'button', className: 'isl-wsIconBtn', onClick: dismiss }, copy.iconCancel),
+                h('button', { type: 'button', className: 'isl-wsIconBtn is-primary', onClick: save }, copy.iconSave),
+              ),
+            ),
+          ),
+        ),
+        document.body,
+      );
+    }
+
+    /**
+     * Overlay entry for the picker. Mounted with the skin chrome; it renders
+     * nothing until a workspace-menu action opens it, and follows the locale.
+     */
+    function IslandsWorkspaceIconDialog() {
+      const state = React.useSyncExternalStore(
+        subscribeWorkspaceIconDialog,
+        getWorkspaceIconDialogSnapshot,
+      );
+      const lang = useLocale() ?? 'en';
+      const enabled = useEnabled();
+      if (!enabled || state === null) return null;
+      const copy = String(lang).toLowerCase().startsWith('zh') ? COPY.zh : COPY.en;
+      return h(WorkspaceIconDialog, { key: state.seq, state, copy });
+    }
+
+    /**
      * Aggregate pinned sessions above the workspace groups. The block lives
      * in a host div inserted before the DSH workspace list, so it participates
      * in the sidebar flow while rendering as React through a portal.
@@ -2564,8 +2861,8 @@ window.__ModuleLoader__.load({
               title: copy.pinned,
               onClick: toggle,
             },
-            h('span', { className: 'isl-pinnedChevron' }, h(ChevronGlyph)),
             h('span', { className: 'isl-pinnedTitle' }, copy.pinned),
+            h('span', { className: 'isl-pinnedChevron' }, h(ChevronGlyph)),
             h('span', { className: 'isl-pinnedCount' }, String(rows.length)),
           ),
           collapsed
@@ -2868,6 +3165,181 @@ window.__ModuleLoader__.load({
       startCountdown();
     }
 
+    /**
+     * Every registered Workspace as `{ workspaceId, path }`, preferring the
+     * service snapshot. The DOM fallback (id only) keeps the bulk action
+     * usable while the workspace service is still settling.
+     */
+    function allWorkspaces() {
+      const byId = new Map();
+      try {
+        const snapshot = workspacesService?.list?.getSnapshot?.();
+        for (const item of snapshot?.items ?? []) {
+          if (typeof item?.workspaceId === 'string' && item.workspaceId !== '') {
+            byId.set(item.workspaceId, { workspaceId: item.workspaceId, path: item.path });
+          }
+        }
+      } catch {
+        /* fall through to the mounted rows */
+      }
+      if (typeof document !== 'undefined') {
+        // Merge the mounted rows as well: a partial or still-loading service
+        // snapshot must not leave a visible workspace out of "all".
+        for (const row of document.querySelectorAll('[data-row-key^="workspace:"]')) {
+          const workspaceId = workspaceIdOfRowKey(row.getAttribute('data-row-key'));
+          if (workspaceId !== null && !byId.has(workspaceId)) {
+            byId.set(workspaceId, { workspaceId, path: null });
+          }
+        }
+      }
+      return [...byId.values()];
+    }
+
+    /**
+     * Reset every current Workspace to the one default glyph (`folder`).
+     * @returns {number} how many rows were written.
+     */
+    function applyDefaultIconsToAllWorkspaces() {
+      let count = 0;
+      for (const item of allWorkspaces()) {
+        if (applyWorkspaceIcon(item.workspaceId, DEFAULT_WORKSPACE_ICON)) count += 1;
+      }
+      return count;
+    }
+
+    /**
+     * "All workspace icons → folder" action. The confirmation is a small
+     * anchored popover rather than a native dialog, so the settings page keeps
+     * its context. The popover lives inside the settings panel DOM (fixed, so
+     * the panel's overflow does not clip it), which also keeps the host's
+     * outside-click handling from treating it as a dismissal.
+     */
+    function BulkWorkspaceIconsAction({ copy, onDone }) {
+      const [open, setOpen] = React.useState(false);
+      const [position, setPosition] = React.useState(null);
+      const buttonRef = React.useRef(null);
+      const popoverRef = React.useRef(null);
+      const cancelRef = React.useRef(null);
+
+      React.useEffect(() => {
+        // The safe action holds the primary corner and the initial focus, so a
+        // quick Enter after opening the popover cancels instead of confirming.
+        if (open) cancelRef.current?.focus();
+      }, [open]);
+
+      React.useEffect(() => {
+        if (!open) return;
+        const close = () => setOpen(false);
+        const onPointerDown = (event) => {
+          if (popoverRef.current?.contains(event.target)) return;
+          if (buttonRef.current?.contains(event.target)) return;
+          close();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          close();
+          buttonRef.current?.focus();
+        };
+        document.addEventListener('pointerdown', onPointerDown, true);
+        window.addEventListener('keydown', onKeyDown, true);
+        window.addEventListener('resize', close);
+        document.addEventListener('scroll', close, true);
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown, true);
+          window.removeEventListener('keydown', onKeyDown, true);
+          window.removeEventListener('resize', close);
+          document.removeEventListener('scroll', close, true);
+        };
+      }, [open]);
+
+      const show = () => {
+        const rect = buttonRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        const width = 300;
+        const height = 150;
+        const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+        const top = rect.bottom + 8 + height > window.innerHeight - 12
+          ? Math.max(12, rect.top - height - 8)
+          : rect.bottom + 8;
+        setPosition({ left: Math.round(left), top: Math.round(top) });
+        setOpen(true);
+      };
+      const dismiss = () => {
+        setOpen(false);
+        buttonRef.current?.focus();
+      };
+      const confirm = () => {
+        const count = applyDefaultIconsToAllWorkspaces();
+        setOpen(false);
+        buttonRef.current?.focus();
+        onDone?.(count);
+      };
+      const trapFocus = (event) => {
+        if (event.key !== 'Tab' || popoverRef.current === null) return;
+        const buttons = [...popoverRef.current.querySelectorAll('button')];
+        if (buttons.length === 0) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+
+      return [
+        h(
+          'button',
+          {
+            key: 'trigger',
+            ref: buttonRef,
+            type: 'button',
+            className: 'isl-bulkIconsBtn',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': open,
+            onClick: () => (open ? setOpen(false) : show()),
+          },
+          copy.workspaceIconsBulkButton,
+        ),
+        open && position !== null
+          ? h(
+              'div',
+              {
+                key: 'popover',
+                ref: popoverRef,
+                className: 'isl-bulkIconsPop',
+                role: 'dialog',
+                'aria-modal': 'false',
+                'aria-labelledby': 'isl-bulkIconsTitle',
+                'aria-describedby': 'isl-bulkIconsDesc',
+                style: { left: position.left, top: position.top },
+                onKeyDown: trapFocus,
+              },
+              h('div', { className: 'isl-bulkIconsPopTitle', id: 'isl-bulkIconsTitle' }, copy.workspaceIconsBulkConfirmTitle),
+              h('div', { className: 'isl-bulkIconsPopDesc', id: 'isl-bulkIconsDesc' }, copy.workspaceIconsBulkConfirmDesc),
+              h(
+                'div',
+                { className: 'isl-bulkIconsPopActions' },
+                h(
+                  'button',
+                  { type: 'button', className: 'isl-bulkIconsPopConfirm', onClick: confirm },
+                  copy.workspaceIconsBulkConfirm,
+                ),
+                h(
+                  'button',
+                  { ref: cancelRef, type: 'button', className: 'isl-bulkIconsPopCancel', onClick: dismiss },
+                  copy.workspaceIconsBulkCancel,
+                ),
+              ),
+            )
+          : null,
+      ];
+    }
+
     /** Islands settings page: skin switch + accent color. */
     function IslandsSettingsPage() {
       const on = useEnabled();
@@ -2882,6 +3354,7 @@ window.__ModuleLoader__.load({
       const [accent, setAccent] = React.useState(readAccent);
       const modelOverrideOn = useModelOverride();
       const [smooth, setSmooth] = React.useState(readSmoothCaretSetting);
+      const [bulkStatus, setBulkStatus] = React.useState('');
       const smoothActive = smooth && !caretBlocked;
       // Opening the page re-probes: the composer may have mounted since the
       // controller's last look, and the row must not keep a stale verdict.
@@ -2896,6 +3369,13 @@ window.__ModuleLoader__.load({
       const chooseSmoothCaret = (next) => {
         setSmooth(next);
         setSmoothCaret(next);
+      };
+      const bulkDone = (count) => {
+        setBulkStatus(
+          count > 0
+            ? formatCopy(copy.workspaceIconsBulkDone, { count })
+            : copy.workspaceIconsBulkEmpty,
+        );
       };
       return h(
         'div',
@@ -2923,17 +3403,20 @@ window.__ModuleLoader__.load({
             { className: 'isl-settingsMetaValue' },
             shellStructure === 'scroll' ? copy.compatStructureScroll : copy.compatStructureFlat,
           ),
+          h('span', { className: 'isl-settingsMetaSeparator', 'aria-hidden': true }, '·'),
+          h('span', null, copy.pluginVersion),
+          h('code', { className: 'isl-settingsMetaValue' }, PLUGIN_VERSION),
         ),
         h(CompatibilityBanner, { copy, compat, onForce: forceEnable }),
         compat.forced ? h('div', { className: 'isl-compatForced' }, copy.compatForced) : null,
         h(
           'div',
-          { className: 'isl-prefRow' },
+          { className: 'isl-settingsMaster' },
           h(
             'div',
             { className: 'isl-prefText' },
-            h('div', { className: 'isl-prefTitle' }, copy.enable),
-            h('div', { className: 'isl-prefDesc' }, copy.enableDesc),
+            h('div', { className: 'isl-settingsMasterTitle' }, copy.enable),
+            h('div', { className: 'isl-settingsMasterDesc' }, copy.enableDesc),
           ),
           h(
             'button',
@@ -2981,6 +3464,11 @@ window.__ModuleLoader__.load({
               ),
             )
           : null,
+        h(
+          'h3',
+          { className: 'isl-settingsGroupHead' },
+          h('div', { className: 'isl-settingsGroupTitle' }, copy.settingsGroupBasic),
+        ),
         h(
           'div',
           { className: 'isl-prefRow' },
@@ -3050,6 +3538,11 @@ window.__ModuleLoader__.load({
           ),
         ),
         h(
+          'h3',
+          { className: 'isl-settingsGroupHead' },
+          h('div', { className: 'isl-settingsGroupTitle' }, copy.settingsGroupInput),
+        ),
+        h(
           'div',
           { className: 'isl-prefRow' },
           h(
@@ -3086,6 +3579,23 @@ window.__ModuleLoader__.load({
             },
             h('span', { className: 'isl-switchThumb' }),
           ),
+        ),
+        h(
+          'h3',
+          { className: 'isl-settingsGroupHead' },
+          h('div', { className: 'isl-settingsGroupTitle' }, copy.settingsGroupIcons),
+        ),
+        h(
+          'div',
+          { className: 'isl-prefRow' },
+          h(
+            'div',
+            { className: 'isl-prefText' },
+            h('div', { className: 'isl-prefTitle' }, copy.workspaceIconsBulkTitle),
+            h('div', { className: 'isl-prefDesc' }, copy.workspaceIconsBulkDesc),
+            bulkStatus === '' ? null : h('div', { className: 'isl-bulkStatus' }, bulkStatus),
+          ),
+          h(BulkWorkspaceIconsAction, { copy, onDone: bulkDone }),
         ),
       );
     }
@@ -3147,6 +3657,21 @@ window.__ModuleLoader__.load({
           // and the drag handle. It only runs while the chrome is on, because
           // it writes the skin's body attributes.
           ctx.effect(() => installFooterPanel(), 'dsh-islands-ui: workspace footer panel');
+
+          // Automatic icon defaults: every Workspace (the first-use one
+          // included) starts as `folder`; an explicit choice always wins and
+          // "restore default" is never re-seeded.
+          ctx.inject(['workspaces'], (scope) => {
+            scope.effect(
+              () => installWorkspaceIconDefaults(scope.workspaces.list),
+              'dsh-islands-ui: workspace icon defaults',
+            );
+          });
+
+          // Per-workspace Lucide icons: the row has no icon slot, so a
+          // reconciler appends one glyph to the host folder cell and marks the
+          // row for the stylesheet that hides the native folder.
+          ctx.effect(() => installWorkspaceIconMarks(), 'dsh-islands-ui: workspace icons');
 
           // The caret controller only runs with the chrome on: it paints into
           // the composer and reads the skin's body attribute on every frame.
@@ -3249,6 +3774,49 @@ window.__ModuleLoader__.load({
           ctx.slots.inject('shell.overlay', () =>
             ctx.slots.register({ name: 'shell.overlay', id: 'islands-pinned', order: -88 }, IslandsPinnedSection),
           );
+
+          ctx.slots.inject('shell.overlay', () =>
+            ctx.slots.register(
+              { name: 'shell.overlay', id: 'islands-workspace-icon', order: -86 },
+              IslandsWorkspaceIconDialog,
+            ),
+          );
+
+          // The workspace row's context menu is a structured contribution, so
+          // the action sits beside the host's rename / reveal / delete entries
+          // instead of being injected into the menu DOM. The glyph is a
+          // keyed occupant of the shared contextMenu.icon seat.
+          ctx.slots.inject('contextMenu.icon', () =>
+            ctx.slots.register(
+              { name: 'contextMenu.icon', id: 'islands-workspace-icon', key: 'islands.workspaceIcon' },
+              WorkspaceIconMenuGlyph,
+            ),
+          );
+
+          ctx.inject(['contextMenus'], (scope) => {
+            scope.effect(
+              () =>
+                scope.contextMenus.register({
+                  id: 'islands.workspaceIcon',
+                  target: 'workspace',
+                  order: 150,
+                  resolve: ({ workspaceId, displayTitle }) => {
+                    if (!enabled || skinSuspended) return [];
+                    if (document.body?.hasAttribute(ATTRIBUTE) !== true) return [];
+                    const copy = currentCopy();
+                    return [
+                      {
+                        id: 'changeIcon',
+                        label: copy.changeWorkspaceIcon,
+                        icon: { key: 'islands.workspaceIcon' },
+                        run: () => openWorkspaceIconDialog(workspaceId, displayTitle),
+                      },
+                    ];
+                  },
+                }),
+              'dsh-islands-ui: workspace icon menu action',
+            );
+          });
 
           // The model picker override is opt-in. The shipped selector renders
           // the native `.options` rows (agent team collaboration, session
@@ -3400,6 +3968,7 @@ window.__ModuleLoader__.load({
                 // Standing down hands the host back untouched; returning
                 // re-applies the attribute the components and styles read.
                 skinSuspended = !active;
+                if (!active) closeWorkspaceIconDialog();
                 syncAttribute();
               },
               read: () => document.querySelector(FRAME)?.hasAttribute('data-sidebar-collapsed') === true,

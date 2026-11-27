@@ -17,13 +17,19 @@ Islands UI 不再把宿主构建输出的哈希类名写进样式表或 DOM 查�
 | `src/host/collapse.js` | 宿主折叠策略；区分用户折叠与自动折叠（纯函数，单测覆盖） |
 | `src/host/compat-gate.js` | 兼容门禁状态机：等待外壳挂载、部件提交宽限、失败自愈与会话可见性（时钟、定时器、契约探针全部注入，单测覆盖） |
 | `src/host/yield.js` | 运行时让位状态机：争抢侧栏时停止显示、按 500ms/1s/1.5s 梯度试探恢复、三次失败提示并放慢（时钟、定时器、折叠探针与提示回调全部注入，单测覆盖） |
+| `src/host/workspace-icons.js` | 工作区图标控制器：本地存储、行内 Lucide 注入与幂等重绘 |
+| `src/host/lucide-icons.js` | 69 个精选 Lucide 字形数据（ISC，见文件头） |
 | `src/*.css` | 只读 `data-islands-part` 和宿主契约 |
 | `src/60-peers.css` | 第三方插件适配，允许 `[class*=...]`，核心样式不读 |
 | `src/31-caret.css` | 发送按钮强调色与光标绘制样式，读 `composer-primary` 部件 |
+| `src/47-workspace-icon.css` | 工作区行图标、原生文件夹隐藏与选择器弹窗 |
 | `scripts/check-css.mjs` | 选择器门禁：作用域、部件名、属性白名单、禁止哈希类名/子串匹配 |
 | `scripts/check-parts.mjs` | 表完整性：定义了没读、读了没定义、本地名格式 |
 | `test/host-runtime.test.mjs` | 本地名提取和表的单元测试 |
 | `test/foot-anchors.test.mjs` | 轨道锚点、访客归一化与测量模块的源码门禁 |
+| `test/workspace-icons.test.mjs` | 图标数据、存储白名单、默认值策略、部件、菜单贡献与样式的源码门禁 |
+| `test/pinned-header.test.mjs` | 置顶栏标题 / 箭头 / 计数的 DOM 顺序门禁 |
+| `test/settings-meta.test.mjs` | 设置页版本展示与 `package.json` 构建注入的一致性 |
 
 ## 输入光标
 
@@ -117,6 +123,20 @@ Islands UI 不再把宿主构建输出的哈希类名写进样式表或 DOM 查�
 - 右侧栏开关复用 `panel-left-outline`，用 `scaleX(-1)` 镜像（与 DSH 自己的右栏收起按钮同一做法）。
 - footer 折叠把手是纯 DOM 控制器，没有 React，因此直接写 `<use href="#dsw-icon-chevron-up-outline-regular">`。
 - `test/icons.test.mjs` 锁定这张映射表：改动图标时要么换成图集字形，要么在测试里说明为什么必须自绘。
+
+## 工作区图标
+
+工作区行没有图标插槽：宿主在行首画自己的文件夹（本地名 `folder`），React 每次重渲染都会重写 className，展开 / 收起还会换掉 `<svg>`。皮肤因此把文件夹格标成 `workspace-folder` 部件，并采用「标记行 + 追加图形」的方式：
+
+- 选择存在 `localStorage` 的 `dsh-islands-ui:workspace-icons`（工作区 id → Lucide 名称），只影响侧栏显示，不写 DSH 的工作区记录。
+- 默认值：所有工作区（含 DSH 的默认工作区）统一使用 `folder`。DSH 不向客户端暴露「哪个是默认工作区」，而仓库不按路径猜测（`.../deepseek-harness/default-workspace` 只是本机的目录习惯，用户并不都这样用），所以不做任何特判。新装（`dsh-islands-ui:workspace-icons-seen` 不存在）时首次拿到工作区列表会把所有现存工作区种成 `folder`；之后只给新出现的 id 补默认值。已有显式图标优先；「恢复默认」移除该工作区的条目、回到宿主原生文件夹。已见 id 集合持久化，避免用户重置后又被下一次列表刷新种上。
+- 右键菜单通过 `ctx.contextMenus.register({ target: 'workspace', order: 150 })` 贡献「更改图标…」，位于重命名与「在 Finder 中显示」之间；菜单图标是 `contextMenu.icon` 座位上按 key（`islands.workspaceIcon`）匹配的占位。
+- 弹窗标题旁的 `dsh-islands-ui` badge 是设置入口：点击先关闭选择器，再用 `openSettings({ section: 'Islands UI' })` 打开 DSH 设置并选中 Islands UI 分区；说明行是「图标来自Lucide」。
+- 设置页的「统一工作区图标」行把所有当前工作区改成 `folder`：目标集合取 `workspaces.list` 快照并合并已挂载的 `[data-row-key^="workspace:"]` 行；按钮始终可用。确认不是原生 `confirm`，而是锚定按钮的固定定位小浮层（位于设置面板 DOM 内，避免被 `overflow: hidden` 裁掉，也不触发宿主的「点外部关闭」）。
+- 有图标时行上写 `data-islands-workspace-icon`，控制器把一枚 Lucide `<svg data-islands-workspace-icon-glyph>` 追加到文件夹格；样式在皮肤开启时隐藏原生文件夹，皮肤关闭或让位时原生文件夹立即回来。
+- 控制器对同一行是幂等的，并用 `MutationObserver` 在 React 重渲染、行重挂载、部件补写和跨窗口存储变化后重绘。
+- 图标数据在 `src/host/lucide-icons.js`（69 个精选 Lucide 字形，ISC，见文件头）；交互在 `src/host/workspace-icons.js`，选择器与右键贡献在 `src/client.template.js`，样式在 `src/47-workspace-icon.css`。
+- `test/workspace-icons.test.mjs` 锁定数据形状、存储白名单、行键解析、部件、菜单 target / order、双语文案和「只在皮肤标记下隐藏原生文件夹」。
 
 ## 检查
 
