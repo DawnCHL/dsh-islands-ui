@@ -14,6 +14,10 @@ import { dirname, join } from 'node:path';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const srcDir = join(root, 'src');
+const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const pluginVersion = typeof manifest.version === 'string' && manifest.version.trim() !== ''
+  ? manifest.version.trim()
+  : 'unknown';
 
 const entries = await readdir(srcDir, { withFileTypes: true });
 const files = entries
@@ -31,6 +35,19 @@ const css = parts.join('\n\n');
 
 const runtime = await readFile(join(srcDir, 'host', 'runtime.js'), 'utf8');
 const hostRuntime = runtime.replace(/^export\s+/gmu, '').trim();
+
+// The Lucide palette and the workspace-icon controller are two modules: the
+// data is generated/curated, the controller is hand-written and imports the
+// palette in Node. The loader has no module resolution, so the import line is
+// dropped when both are inlined into the factory scope.
+const inlineModule = (text) => text
+  .replace(/^import\s[^\n]*\n/gmu, '')
+  .replace(/^export\s+/gmu, '')
+  .trim();
+const lucide = await readFile(join(srcDir, 'host', 'lucide-icons.js'), 'utf8');
+const lucideModule = inlineModule(lucide);
+const workspaceIcons = await readFile(join(srcDir, 'host', 'workspace-icons.js'), 'utf8');
+const workspaceIconsModule = inlineModule(workspaceIcons);
 
 // The smooth caret is a DOM controller with no template internals, so it is
 // inlined as its own module rather than living in the (much larger) template.
@@ -66,8 +83,17 @@ const yieldGuardModule = yieldGuard.replace(/^export\s+/gmu, '').trim();
 
 const template = await readFile(join(srcDir, 'client.template.js'), 'utf8');
 if (!template.includes("'__ISLANDS_CSS__'")) throw new Error('client.template.js lost its CSS placeholder');
+if (!template.includes('/*__PLUGIN_VERSION__*/')) {
+  throw new Error('client.template.js lost its plugin-version placeholder');
+}
 if (!template.includes('/*__HOST_RUNTIME__*/')) {
   throw new Error('client.template.js lost its host-runtime placeholder');
+}
+if (!template.includes('/*__LUCIDE_ICONS__*/')) {
+  throw new Error('client.template.js lost its Lucide-icons placeholder');
+}
+if (!template.includes('/*__WORKSPACE_ICONS__*/')) {
+  throw new Error('client.template.js lost its workspace-icon placeholder');
 }
 if (!template.includes('/*__CARET_MODULE__*/')) {
   throw new Error('client.template.js lost its caret placeholder');
@@ -89,14 +115,17 @@ if (!template.includes('/*__YIELD_MODULE__*/')) {
 }
 const built = template
   .replace('/*__HOST_RUNTIME__*/', () => hostRuntime)
+  .replace('/*__LUCIDE_ICONS__*/', () => lucideModule)
+  .replace('/*__WORKSPACE_ICONS__*/', () => workspaceIconsModule)
   .replace('/*__CARET_MODULE__*/', () => caretModule)
   .replace('/*__FOOT_MODULE__*/', () => footModule)
   .replace('/*__FOOTER_MODULE__*/', () => footerModule)
   .replace('/*__COLLAPSE_MODULE__*/', () => collapseModule)
   .replace('/*__COMPAT_GATE_MODULE__*/', () => compatGateModule)
   .replace('/*__YIELD_MODULE__*/', () => yieldGuardModule)
+  .replace('/*__PLUGIN_VERSION__*/', () => `const PLUGIN_VERSION = ${JSON.stringify(pluginVersion)};`)
   .replace("'__ISLANDS_CSS__'", () => JSON.stringify(css));
-const summary = `${files.length} stylesheets, ${css.length + hostRuntime.length + caretModule.length + footModule.length + footerModule.length + collapseModule.length + compatGateModule.length + yieldGuardModule.length} bytes of CSS, host bridge and controllers`;
+const summary = `${files.length} stylesheets, ${css.length + hostRuntime.length + lucideModule.length + workspaceIconsModule.length + caretModule.length + footModule.length + footerModule.length + collapseModule.length + compatGateModule.length + yieldGuardModule.length} bytes of CSS, host bridge and controllers`;
 
 if (process.argv.includes('--check')) {
   let current = '';

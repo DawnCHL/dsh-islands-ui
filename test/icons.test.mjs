@@ -101,10 +101,17 @@ test('only artwork the set does not carry stays local', async () => {
     assert.match(source, why, `${glyph}'s exception is documented`);
   }
 
-  // Nothing else may hand-draw a glyph: four inline svg literals remain — the
-  // update ring plus these three.
+  // The fifth site is the workspace icon picker: a user-chosen Lucide glyph
+  // cannot come from the product set, so it draws one dynamic svg from the
+  // skin's own palette (static build-time path data).
+  const block = body(source, 'LucideGlyph');
+  assert.match(block, /h\('svg',/u);
+  assert.match(block, /dangerouslySetInnerHTML/u);
+
+  // Nothing else may hand-draw a glyph: five inline svg sites remain — the
+  // update ring, these three, and the Lucide workspace glyph.
   const inline = [...source.matchAll(/h\(\s*'svg',|^\s*'svg',$/gmu)];
-  assert.equal(inline.length, 4, `expected 4 inline svg sites, found ${inline.length}`);
+  assert.equal(inline.length, 5, `expected 5 inline svg sites, found ${inline.length}`);
 });
 
 test('the right-hand toggle mirrors the one panel glyph', async () => {

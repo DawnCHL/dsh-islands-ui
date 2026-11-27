@@ -2,8 +2,21 @@
 
 ## 未发布
 
+### 工作区图标
+
+- 工作区目录的右键菜单新增「更改图标…」：通过 `ctx.contextMenus.register({ target: 'workspace', order: 150 })` 贡献，位置在「重命名」与「在 Finder 中显示」之间。菜单图标是 `contextMenu.icon` 座位上按 key 匹配的 Lucide 调色板字形。
+- 图标集重新挑选为 69 个，按文件、安全、健康、智慧、交通、工作、植物、Coding 八个主题覆盖，取代原先沿用的 73 个内置集（避免与 `dsh-workspace-icons` 的选型重叠）。图标仍全部内联在皮肤里（构建时生成），选择器与侧栏都不需要网络。
+- 选择器提供 69 个精选 Lucide 图标（可搜索、可恢复默认），键盘焦点闭环、Esc 关闭；选择按工作区保存在 `localStorage` 的 `dsh-islands-ui:workspace-icons`，只改侧栏显示，不写 DSH 的工作区记录。
+- 工作区行没有图标插槽：皮肤把宿主的前置文件夹格标成 `workspace-folder` 部件，在行上写 `data-islands-workspace-icon`，追加一枚 Lucide `<svg>` 并用 CSS 隐藏原生文件夹。React 每次重渲染后由 `MutationObserver` 幂等重绘；关闭皮肤或让位时原生文件夹立即回来。
+- 默认图标：所有工作区（含 DSH 的默认工作区）统一使用 `folder`，不对默认工作区做特判——DSH 不向客户端暴露默认工作区身份，按路径猜测（`.../deepseek-harness/default-workspace`）只适配了本机目录习惯。新装（尚未有 `dsh-islands-ui:workspace-icons-seen` 记录）时，首次拿到工作区列表会把**所有现存工作区**种成 `folder`；之后只给新出现的工作区补默认值。已有显式选择永远优先；「恢复默认」移除该工作区条目、回到宿主原生文件夹。已见工作区 id 存在 `dsh-islands-ui:workspace-icons-seen`，避免列表刷新把用户重置过的行重新种上默认值。
+- 选择器的说明行改为「图标来自Lucide」/「Icons from Lucide」；标题右侧新增 `dsh-islands-ui` 胶囊 badge，点击后关闭选择器并直接打开 DSH 设置页的 Islands UI 分区（`openSettings({ section: 'Islands UI' })`）。
+- 设置页的「统一工作区图标」一键把所有工作区改成 `folder`。按钮始终可用；点击后先弹出锚定在按钮旁的小确认浮层（不是原生 confirm，支持 Esc / 点击外部取消），确认后才写入，行内显示更新数量；确认按钮为 ghost danger 并放在左侧，取消按钮占据右侧主按钮位置，浮层打开时焦点落在取消，降低误触确认的风险。
+
 ### 界面
 
+- 设置页改为分层结构：皮肤开关单列一张卡片；下方分为「基础设置」（强调色、覆写模型选择器）、「输入设置」（平滑输入光标）、「图标设置」（统一工作区图标）三组，组标题带强调色竖条，组间用一条发丝线分隔，减少在长配置里找功能的成本。
+- 设置页顶部元信息行新增 Islands UI 实际安装版本：构建时从 `package.json` 的 `version` 注入 `client.js`，页面只读展示（例如 `1.2.7`），不参与交互。
+- 置顶栏的折叠箭头从标题左侧移到标题右侧：标题成为第一个子项，文字从行首左对齐；箭头、标题、计数仍共用 32px 行与 6px 间距，计数继续靠右。
 - 皮肤自己的图标改为使用 DSH 原生图集 `@deepseek-ai/dsh-client-ui-primitives`（平台 seed 模块，与 `react` 同级，直接 `require` 即可）。原生图集已经有的字形一律不再自绘，按钮、菜单、设置页因此和 DSH 其余部分同一套线条与视觉重量，并且能吃到 `ui-theme` 的主题级图标替换。
 - 替换清单（自绘 → 原生）：顶栏侧栏开关、右栏开关 → `panel-left-outline`（右栏用 `scaleX(-1)` 镜像，与 DSH 自己的右栏收起按钮同一做法）；模型选择器图标 → `data-outline`（DSH 原生选择器用的同一字形）；勾选 / 折叠箭头 / 重置 / 下载 / 重启 → `check-outline` / `chevron-down-outline` / `refresh-outline`（重置与重启都用刷新箭头）/ `download-outline`；轨道上的自动化任务 → `clock-outline`；插件入口 → `plugin-pinwheel-outline`；其余面板回退图标 → `cordis-plugin-outline`；新建入口 → `plus-outline`；设置齿轮 → `settings-outline`；置顶 / 取消置顶回退 → `pin-fill`；兼容提示 → `warning-triangle-outline`；设置页分区图标 → `layers-outline`（medium，与原生设置导航行同规格）。
 - 删除被替换的旧画法：`PanelGlyph` / `RightPanelGlyph` / `ModelGlyph` / `ChevronGlyph` / `ResetGlyph` / `DownloadGlyph` / `RestartGlyph` / `ClockGlyph` / `PluginsGlyph` / `PlugGlyph` / `PlusGlyph` / `GearGlyph` / `PinGlyph` / `WarningGlyph` / `IslandsSectionIcon` 里的 `svg`/`path` 全部移除，只留原生组件调用。顺带修掉模板里三处同名 `CheckGlyph` 声明：内联拼接后是重复函数声明，此前只有最后一份生效，容易改错没有任何效果。
@@ -14,10 +27,14 @@
 
 ### 兼容性
 
+- 与 `dsh-workspace-icons` 二选一：两者都会装饰工作区行的前置文件夹格，同时启用会争用同一个位置（README 的兼容性一节已注明）。
+- 新增 `test/pinned-header.test.mjs`：锁定置顶栏「标题 → 折叠箭头 → 计数」的 DOM 顺序，防止箭头又跑回标题左侧。
+- 新增 `test/workspace-icons.test.mjs`：锁定 Lucide 数据形状与 69 个名称、存储白名单、`workspace:.*` 行键解析、`workspace-folder` 部件、右键贡献的 target / order、两种语言的文案，以及「只有皮肤标记才隐藏原生文件夹」的样式契约。
 - 新增 `test/icons.test.mjs`：锁定「哪些字形必须走原生图集」「哪三个允许自绘」「右栏镜像」「footer sprite 引用」，以及内联 `svg` 站点数量，避免后续改动又把图标画回本地。
 
 ### 文档
 
+- `docs/host-contracts.md` 新增「工作区图标」一节：说明 `workspace-folder` 部件、`contextMenus` 的工作区贡献、行标记与图标注入的职责边界，以及为什么选择只存在浏览器本地。
 - `docs/host-contracts.md` 新增「图标」一节：说明原生图集是平台级依赖、不进 `dsh.client.external`，sprite 的符号命名与 `currentColor` / 主题替换的关系，以及三个自绘例外的理由。
 
 ## 1.2.7 — 2026-11-24

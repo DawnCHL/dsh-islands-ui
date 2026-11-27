@@ -33,6 +33,8 @@ const ownAttributes = new Set([
   'data-islands-animating',
   'data-islands-smooth-caret',
   'data-islands-caret-active',
+  'data-islands-workspace-icon',
+  'data-islands-workspace-icon-glyph',
   'data-open',
   'data-scrolled',
   'data-clipped',

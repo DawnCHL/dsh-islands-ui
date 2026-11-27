@@ -165,6 +165,10 @@ export const SIDEBAR_PARTS = {
   searchExpanded: 'search-expanded',
   searchButton: 'search-button',
   treeBody: 'tree-body',
+  // The workspace row's leading cell. The host draws its own folder there;
+  // the skin appends a Lucide glyph and hides the native one while the row
+  // carries data-islands-workspace-icon.
+  folder: 'workspace-folder',
   triggerRow: 'settings-trigger-row',
   pinIndicator: 'pin-indicator',
 };

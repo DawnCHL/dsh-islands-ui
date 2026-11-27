@@ -1,0 +1,400 @@
+/* ==========================================================================
+   Islands UI · 47 workspace icons
+   The per-workspace Lucide glyph in the sidebar row, and its picker dialog.
+   ========================================================================== */
+
+/* The host's folder cell is marked as the workspace-folder part. While a
+   workspace has a chosen glyph the row carries data-islands-workspace-icon:
+   the native folder hides and the appended Lucide svg shows. Outside the skin
+   the glyph is hidden and the host folder returns untouched. */
+[data-islands-workspace-icon-glyph] {
+  display: none;
+}
+
+body[data-islands-ui]
+  [data-row-key^='workspace:'][data-islands-workspace-icon]
+  [data-islands-part~="workspace-folder"]
+  > [data-islands-workspace-icon-glyph] {
+  display: block;
+}
+
+body[data-islands-ui]
+  [data-row-key^='workspace:'][data-islands-workspace-icon]
+  [data-islands-part~="workspace-folder"]
+  > svg:not([data-islands-workspace-icon-glyph]) {
+  display: none;
+}
+
+/* ---- Picker -------------------------------------------------------------- */
+
+/* Mounted with the skin chrome and portaled to body; the base rule keeps it
+   out of the page on a cold start without the skin attribute. */
+.isl-wsIconMask {
+  display: none;
+}
+
+body[data-islands-ui] .isl-wsIconMask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--dsw-alias-bg-mask-1);
+  backdrop-filter: var(--dsw-mask-blur);
+}
+
+body[data-islands-ui] .isl-wsIconDialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 520px;
+  max-width: 100%;
+  max-height: min(640px, calc(100vh - 48px));
+  padding: 16px;
+  border: 1px solid var(--isl-border-soft);
+  border-radius: var(--isl-radius-xl);
+  background: var(--isl-surface);
+  box-shadow: var(--isl-shadow-float);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+body[data-islands-ui] .isl-wsIconHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body[data-islands-ui] .isl-wsIconPreview {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--isl-border-soft);
+  border-radius: var(--isl-radius-md);
+  background: var(--isl-surface-muted);
+  color: var(--dsw-alias-state-business-primary);
+}
+
+body[data-islands-ui] .isl-wsIconPreviewDefault {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+body[data-islands-ui] .isl-wsIconHeading {
+  min-width: 0;
+}
+
+body[data-islands-ui] .isl-wsIconTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+body[data-islands-ui] .isl-wsIconTitle {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* The package badge doubles as the shortcut to the skin's settings section. */
+body[data-islands-ui] .isl-wsIconBrand {
+  box-sizing: border-box;
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--isl-border);
+  border-radius: 999px;
+  background: var(--isl-surface-muted);
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body[data-islands-ui] .isl-wsIconBrand:hover {
+  border-color: var(--isl-border-strong);
+  background: var(--isl-surface-sunken);
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-islands-ui] .isl-wsIconBrand:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+body[data-islands-ui] .isl-wsIconHint {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body[data-islands-ui] .isl-wsIconSearch {
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--isl-border-soft);
+  border-radius: var(--isl-radius-md);
+  background: var(--isl-surface-muted);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+body[data-islands-ui] .isl-wsIconSearch::placeholder {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+body[data-islands-ui] .isl-wsIconSearch:focus-visible {
+  border-color: var(--dsw-alias-state-business-primary);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent);
+}
+
+body[data-islands-ui] .isl-wsIconGrid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--isl-border-strong) transparent;
+}
+
+body[data-islands-ui] .isl-wsIconCell {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--isl-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+body[data-islands-ui] .isl-wsIconCell:hover {
+  background: var(--isl-surface-muted);
+  color: var(--dsw-alias-label-primary);
+}
+
+body[data-islands-ui] .isl-wsIconCell.is-selected {
+  border-color: var(--dsw-alias-state-business-primary);
+  background: color-mix(
+    in srgb,
+    var(--dsw-alias-state-business-primary) 12%,
+    transparent
+  );
+  color: var(--dsw-alias-state-business-primary);
+}
+
+body[data-islands-ui] .isl-wsIconCell:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+body[data-islands-ui] .isl-wsIconEmpty {
+  grid-column: 1 / -1;
+  padding: 24px 0;
+  color: var(--dsw-alias-label-tertiary);
+  text-align: center;
+}
+
+body[data-islands-ui] .isl-wsIconFoot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+body[data-islands-ui] .isl-wsIconActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-islands-ui] .isl-wsIconBtn {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--isl-border-soft);
+  border-radius: var(--isl-radius-md);
+  background: var(--isl-surface);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+body[data-islands-ui] .isl-wsIconBtn:hover:not(:disabled) {
+  background: var(--isl-surface-muted);
+}
+
+body[data-islands-ui] .isl-wsIconBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+body[data-islands-ui] .isl-wsIconBtn.is-primary {
+  border-color: transparent;
+  background: var(--dsw-alias-state-business-primary);
+  color: #fff;
+}
+
+body[data-islands-ui] .isl-wsIconBtn.is-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, #000);
+}
+
+body[data-islands-ui] .isl-wsIconBtn:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+/* ---- Settings: bulk action ---------------------------------------------- */
+
+/* These stay unscoped: the Islands settings page is also visible while the
+   skin is off, and the row must look like a normal plugin setting there. */
+.isl-bulkIconsBtn {
+  box-sizing: border-box;
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-3);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.isl-bulkIconsBtn:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(17, 24, 39, 0.06));
+}
+
+.isl-bulkIconsBtn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+.isl-bulkStatus {
+  margin-top: 2px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.isl-bulkIconsPop {
+  position: fixed;
+  z-index: 30;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: var(--dsw-elevation-panel, 0 12px 32px rgba(17, 24, 39, 0.18));
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.isl-bulkIconsPopTitle {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.isl-bulkIconsPopDesc {
+  margin-top: 4px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.isl-bulkIconsPopActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.isl-bulkIconsPopCancel,
+.isl-bulkIconsPopConfirm {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.isl-bulkIconsPopCancel {
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+}
+
+.isl-bulkIconsPopCancel:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(17, 24, 39, 0.06));
+}
+
+.isl-bulkIconsPopConfirm {
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #d93a40) 45%, transparent);
+  background: transparent;
+  color: var(--dsw-alias-state-error-primary, #d93a40);
+}
+
+.isl-bulkIconsPopConfirm:hover {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary, #d93a40) 70%, transparent);
+  background: var(
+    --dsw-alias-interactive-bg-hover-danger,
+    color-mix(in srgb, var(--dsw-alias-state-error-primary, #d93a40) 12%, transparent)
+  );
+}
+
+.isl-bulkIconsPopCancel:focus-visible,
+.isl-bulkIconsPopConfirm:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+.isl-bulkIconsPopConfirm:focus-visible {
+  outline-color: var(--dsw-alias-state-error-primary, #d93a40);
+}
