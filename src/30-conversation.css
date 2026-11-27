@@ -154,6 +154,13 @@ body[data-islands-ui] .isl-rightToggle {
   -webkit-app-region: no-drag;
 }
 
+/* The product icon set has one panel glyph, drawn with its divider on the
+   left. The right-hand toggle mirrors it, the same way DSH's own right rail
+   flips the same symbol for its collapse control. */
+body[data-islands-ui] .isl-rightToggle svg {
+  transform: scaleX(-1);
+}
+
 body[data-islands-ui] .isl-rightToggle:hover,
 body[data-islands-ui] .isl-rightToggle[aria-pressed='true'] {
   background: var(--isl-hover);

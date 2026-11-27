@@ -107,6 +107,17 @@ Islands UI 不再把宿主构建输出的哈希类名写进样式表或 DOM 查�
 - **改稳定契约**：改 `HOST` 里的字面量，并确认 `scripts/check-css.mjs` 仍通过。
 - **新增宿主部件**：在对应区域的 `parts` 表加一行本地名 → 部件名，在 CSS 里读新部件；`check:parts` 会拒绝“定义了没人读”的条目。
 
+## 图标
+
+皮肤自己的图标优先取 DSH 的原生图集 `@deepseek-ai/dsh-client-ui-primitives`（平台 seed 模块，浏览器模块表里等同于 `react`，`require` 即可拿到）：
+
+- 该图集是**平台级**依赖，不进 `dsh.client.external`；官方 `dsh-client-ui-sidebar`、`dsh-client-ui-schedule` 等都直接 `require` 它，`external` 只用于声明「本插件运行时动态请求的其它插件包」。
+- 图集导出的是按字形生成的组件（`IconCheckOutlineRegular` 等），内部渲染 `<svg><use href="#dsw-icon-…"/></svg>`，符号由 `ui-theme` 的 sprite 挂到 `<body>`；颜色走 `currentColor`，因此 `ui-theme` 的主题级 `icons` 替换会一并作用于皮肤。
+- 皮肤只保留图集没有的画：`IslandsLogo`（品牌标记）、`HouseGlyph`（工作区首页）、`LocateGlyph`（置顶行的定位准星）。
+- 右侧栏开关复用 `panel-left-outline`，用 `scaleX(-1)` 镜像（与 DSH 自己的右栏收起按钮同一做法）。
+- footer 折叠把手是纯 DOM 控制器，没有 React，因此直接写 `<use href="#dsw-icon-chevron-up-outline-regular">`。
+- `test/icons.test.mjs` 锁定这张映射表：改动图标时要么换成图集字形，要么在测试里说明为什么必须自绘。
+
 ## 检查
 
 ```sh

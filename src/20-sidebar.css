@@ -765,7 +765,7 @@ body[data-islands-ui] .isl-pinnedHost {
 
 .isl-pinned {
   display: none;
-  padding: 2px 4px 0;
+  padding: 2px 0 0;
 }
 
 body[data-islands-ui] .isl-pinned {
@@ -841,21 +841,36 @@ body[data-islands-ui] [data-row-key^="session:"]:has([data-islands-part~="pin-in
 .isl-pinnedList {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
   padding: 1px 0 3px;
 }
 
+/* One item, shaped like a shipped session item: the host wraps every tree row
+   in `_root_l6gf9_3` (`display: block`, `margin-top: 2px`), and the row inside
+   spans the full list width. Mirroring that wrapper is what keeps the pinned
+   rows on the same 34px pitch and the same left edge as the session list. */
+.isl-pinnedItem {
+  display: block;
+  margin: 2px 0 0;
+}
+
+/* The row copies the shipped session row's box model: 3px transparent inline
+   border (the host's paint inset, so the hover fill starts where a session
+   row's fill starts), 8px padding, then a 16px leading slot and the label's
+   6px margin — the host's exact 33px title offset. */
 .isl-pinnedRow {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   width: 100%;
   height: 32px;
-  padding: 0 8px 0 34px;
+  padding: 0 8px;
   border: 0;
+  border-inline: 3px solid transparent;
   border-radius: var(--isl-radius-sm);
   background: transparent;
+  background-clip: padding-box;
   color: var(--dsw-alias-label-primary);
   font: inherit;
   font-size: 14px;
@@ -865,12 +880,24 @@ body[data-islands-ui] [data-row-key^="session:"]:has([data-islands-part~="pin-in
 }
 
 .isl-pinnedRow:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* The shipped row's leading slot (`.JoiKIa_slot`): 16x20, reserved even when
+   empty so the title indents by the host's offset rather than a magic padding. */
+.isl-pinnedSlot {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 16px;
+  height: 20px;
 }
 
 .isl-pinnedName {
   flex: 1;
   min-width: 0;
+  margin: 0 6px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -898,32 +925,40 @@ body[data-islands-ui] [data-row-key^="session:"]:has([data-islands-part~="pin-in
   outline-offset: -2px;
 }
 
+/* Action cluster. Mirrors the shipped row actions
+   (`sidebar.workspaces.session.row.action`): the two 24px buttons carry a
+   -4px margin and the cluster's 13px gap, so the visual gap between them is
+   5px and the last button bleeds 4px into the row padding — exactly what
+   `JoiKIa_rowActions` + `JoiKIa_iconButton` do. */
+.isl-pinnedActions {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 13px;
+}
+
+.isl-pinnedRow:hover .isl-pinnedActions,
+.isl-pinnedRow:focus-within .isl-pinnedActions {
+  display: inline-flex;
+}
+
 .isl-pinnedPinBtn,
 .isl-pinnedLocate {
-  display: none;
-  place-items: center;
+  box-sizing: border-box;
+  display: inline-flex;
   flex: none;
+  justify-content: center;
+  align-items: center;
   width: 24px;
   height: 24px;
-  margin-left: 4px;
+  margin: -4px;
   padding: 0;
   border: 0;
-  border-radius: var(--isl-radius-xs, 6px);
+  border-radius: var(--dsw-radius-xs);
   background: transparent;
   color: var(--dsw-alias-label-tertiary);
   cursor: pointer;
-  transition:
-    background-color 0.12s var(--ds-ease-in-out),
-    color 0.12s var(--ds-ease-in-out);
-}
-
-.isl-pinnedRow:hover .isl-pinnedPinBtn,
-.isl-pinnedRow:focus-within .isl-pinnedPinBtn,
-.isl-pinnedPinBtn:focus-visible,
-.isl-pinnedRow:hover .isl-pinnedLocate,
-.isl-pinnedRow:focus-within .isl-pinnedLocate,
-.isl-pinnedLocate:focus-visible {
-  display: grid;
+  transition: color 0.12s var(--ds-ease-in-out);
 }
 
 .isl-pinnedPinBtn:hover,

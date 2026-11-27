@@ -12,6 +12,30 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const ReactDOM = require('react-dom');
     const h = React.createElement;
+    /**
+     * The product icon set: `@deepseek-ai/dsh-client-ui-primitives` is a
+     * platform seed module, so the skin may require it like React. Every glyph
+     * this set already carries is drawn from it, which keeps Islands aligned
+     * with the rest of the app and lets a theme's `icons` replacements reach
+     * the skin too. Only artwork the set does not have stays local (the
+     * Islands brand mark, the workspace house, the locate crosshair).
+     */
+    const {
+      IconCheckOutlineRegular,
+      IconChevronDownOutlineRegular,
+      IconClockOutlineRegular,
+      IconCordisPluginOutlineRegular,
+      IconDataOutlineRegular,
+      IconDownloadOutlineRegular,
+      IconLayersOutlineMedium,
+      IconPanelLeftOutlineRegular,
+      IconPinFillRegular,
+      IconPluginPinwheelOutlineRegular,
+      IconPlusOutlineRegular,
+      IconRefreshOutlineRegular,
+      IconSettingsOutlineRegular,
+      IconWarningTriangleOutlineRegular,
+    } = require('@deepseek-ai/dsh-client-ui-primitives');
     /*__HOST_RUNTIME__*/
     /*__CARET_MODULE__*/
     /*__FOOT_MODULE__*/
@@ -541,108 +565,49 @@ window.__ModuleLoader__.load({
       );
     }
 
-    /** Sidebar glyph for the window bar (divider on the left, workspace rail). */
+    /**
+     * The window-side sidebar toggle. The product set already carries the
+     * divider-on-the-left panel glyph, so the skin renders it instead of
+     * drawing its own.
+     */
     function PanelGlyph() {
-      return h(
-        'svg',
-        { width: 16, height: 16, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('rect', {
-          x: 2.5,
-          y: 3.5,
-          width: 15,
-          height: 13,
-          rx: 3,
-          stroke: 'currentColor',
-          strokeWidth: 1.5,
-        }),
-        h('path', { d: 'M7.5 4v12', stroke: 'currentColor', strokeWidth: 1.5 }),
-      );
+      return h(IconPanelLeftOutlineRegular, { size: 16 });
     }
 
-    /** Mirror glyph for the right sidebar toggle (divider on the right). */
+    /**
+     * The right sidebar toggle. The set has no mirror panel glyph, so the same
+     * symbol is flipped with `scaleX(-1)` exactly as the host's own right rail
+     * does (`.isl-rightToggle svg` in `src/30-conversation.css`).
+     */
     function RightPanelGlyph() {
-      return h(
-        'svg',
-        { width: 16, height: 16, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('rect', {
-          x: 2.5,
-          y: 3.5,
-          width: 15,
-          height: 13,
-          rx: 3,
-          stroke: 'currentColor',
-          strokeWidth: 1.5,
-        }),
-        h('path', { d: 'M12.5 4v12', stroke: 'currentColor', strokeWidth: 1.5 }),
-      );
+      return h(IconPanelLeftOutlineRegular, { size: 16 });
     }
 
-    /** Small glyphs used by the composer model picker. */
+    /** Model glyph for the composer chip; the host's own selector uses data-outline. */
     function ModelGlyph() {
-      return h(
-        'svg',
-        { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('rect', { x: 1.5, y: 1.5, width: 13, height: 13, rx: 4, stroke: 'currentColor', strokeWidth: 1.3 }),
-        h('path', { d: 'M5 9.5 6.8 6l1.7 3.5L10.2 6 12 9.5', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-      );
+      return h(IconDataOutlineRegular, { size: 14 });
     }
 
-    function CheckGlyph() {
-      return h(
-        'svg',
-        { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'm3.5 8.5 3 3 6-6.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-      );
+    function CheckGlyph({ size = 14 }) {
+      return h(IconCheckOutlineRegular, { size });
     }
 
     function ChevronGlyph() {
-      return h(
-        'svg',
-        { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'm4 6 4 4 4-4', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-      );
+      return h(IconChevronDownOutlineRegular, { size: 12 });
     }
 
+    /** Restore-default control; the set's refresh arrow carries that meaning. */
     function ResetGlyph() {
-      return h(
-        'svg',
-        { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M3.5 6.5A5 5 0 1 1 3 9.5', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
-        h('path', { d: 'M3 3.5v3h3', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-      );
+      return h(IconRefreshOutlineRegular, { size: 14 });
     }
 
     function DownloadGlyph({ size = 16 }) {
-      return h(
-        'svg',
-        { width: size, height: size, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M10 3.4v8.2', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' }),
-        h('path', { d: 'm6.7 8.7 3.3 3.3 3.3-3.3', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-        h('path', { d: 'M4.5 15.6h11', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' }),
-      );
+      return h(IconDownloadOutlineRegular, { size });
     }
 
+    /** Restart-to-apply control; the set's refresh arrow carries that meaning. */
     function RestartGlyph({ size = 16 }) {
-      return h(
-        'svg',
-        { width: size, height: size, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M16.4 8.1A6.5 6.5 0 1 0 16.4 12', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
-        h('path', { d: 'M16.4 3.9v4.2h-4.2', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-      );
-    }
-
-    function CheckGlyph({ size = 16 }) {
-      return h(
-        'svg',
-        { width: size, height: size, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('path', {
-          d: 'm5.4 10.5 3.1 3.1 6.1-6.8',
-          stroke: 'currentColor',
-          strokeWidth: 1.8,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-        }),
-      );
+      return h(IconRefreshOutlineRegular, { size });
     }
 
     /** Clamped download percentage, or null when the host reported none. */
@@ -753,45 +718,27 @@ window.__ModuleLoader__.load({
     }
 
     function ClockGlyph() {
-      return h('svg', { width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('circle', { cx: 10, cy: 10, r: 7, stroke: 'currentColor', strokeWidth: 1.5 }),
-        h('path', { d: 'M10 6.2V10l2.6 1.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }));
+      return h(IconClockOutlineRegular, { size: 18 });
     }
 
+    /**
+     * The Plugins panel's own icon: DSH's sidebar paints the same pinwheel for
+     * its `plugins` entry, so a fallback tile reads as the same destination.
+     */
     function PluginsGlyph() {
-      return h('svg', { width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('rect', { x: 3, y: 3, width: 6, height: 6, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('rect', { x: 11, y: 3, width: 6, height: 6, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('rect', { x: 3, y: 11, width: 6, height: 6, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('path', { d: 'M14 11v6M11 14h6', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }));
+      return h(IconPluginPinwheelOutlineRegular, { size: 18 });
     }
 
     function PlugGlyph() {
-      return h('svg', { width: 17, height: 17, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M7 3v4M13 3v4M5 7h10v3a5 5 0 0 1-10 0V7ZM10 15v3', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
-    }
-
-    function CheckGlyph() {
-      return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'm3 8.4 3.2 3.2L13 4.8', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      return h(IconCordisPluginOutlineRegular, { size: 17 });
     }
 
     function PlusGlyph() {
-      return h('svg', { width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M10 4v12M4 10h12', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }));
+      return h(IconPlusOutlineRegular, { size: 18 });
     }
 
     function GearGlyph() {
-      return h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-        h('circle', { cx: 12, cy: 12, r: 3, stroke: 'currentColor', strokeWidth: 1.6 }),
-        h('path', {
-          d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z',
-          stroke: 'currentColor',
-          strokeWidth: 1.6,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-        }),
-      );
+      return h(IconSettingsOutlineRegular, { size: 18 });
     }
 
     /**
@@ -902,6 +849,10 @@ window.__ModuleLoader__.load({
       revealSettingsSection(section);
     }
 
+    /**
+     * Locate-in-list affordance on a pinned session row. The product set has no
+     * crosshair glyph, so this one stays local artwork.
+     */
     function LocateGlyph() {
       return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
         h('circle', { cx: 8, cy: 8, r: 4, stroke: 'currentColor', strokeWidth: 1.3 }),
@@ -1060,9 +1011,13 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * The pinned row's unpin affordance. The host already paints the same glyph
+     * for its own `workspace.unpin` menu entry, and `defaultPinIcon` prefers
+     * that registration; this is the fallback when the menu table is empty.
+     */
     function PinGlyph() {
-      return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M6 2v4L4 8v1.5h3.2V14l.8 1 .8-1V9.5H12V8l-2-2V2', stroke: 'currentColor', strokeWidth: 1.3, strokeLinejoin: 'round' }));
+      return h(IconPinFillRegular, { size: 14 });
     }
 
     /** Hover label delay; moving between tiles swaps the label without it. */
@@ -2469,51 +2424,62 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        {
-          className: 'isl-pinnedRow',
-          role: 'button',
-          tabIndex: 0,
-          title,
-          onClick: () => uiWorkspaceService?.openSession(id),
-          onKeyDown: (event) => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            uiWorkspaceService?.openSession(id);
-          },
-          onPointerEnter: enter,
-          onPointerLeave: leave,
-        },
-        h('span', { className: 'isl-pinnedName', ref: titleRef }, title),
+        { className: 'isl-pinnedItem' },
         h(
-          'button',
+          'div',
           {
-            type: 'button',
-            className: 'isl-pinnedPinBtn',
-            title: copy.unpin,
-            'aria-label': copy.unpin,
-            onClick: (event) => {
-              event.stopPropagation();
-              workspacesService?.unpinSession?.(id).catch?.(() => {});
-            },
-          },
-          pinIcon,
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            className: 'isl-pinnedLocate',
-            title: copy.locate,
-            'aria-label': copy.locate,
-            onClick: (event) => {
-              event.stopPropagation();
-              // Locating also makes the session current. Open first so the
-              // switch still happens when the list cannot show the row.
+            className: 'isl-pinnedRow',
+            role: 'button',
+            tabIndex: 0,
+            title,
+            onClick: () => uiWorkspaceService?.openSession(id),
+            onKeyDown: (event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
               uiWorkspaceService?.openSession(id);
-              revealPinnedSession(id, workspaceId);
             },
+            onPointerEnter: enter,
+            onPointerLeave: leave,
           },
-          h(LocateGlyph),
+          // The shipped row's leading slot: a fixed 16px that the title's 6px
+          // margin follows, so the label lands on the session list's offset.
+          h('span', { className: 'isl-pinnedSlot', 'aria-hidden': true }),
+          h('span', { className: 'isl-pinnedName', ref: titleRef }, title),
+          h(
+            'div',
+            { className: 'isl-pinnedActions' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'isl-pinnedPinBtn',
+                title: copy.unpin,
+                'aria-label': copy.unpin,
+                onClick: (event) => {
+                  event.stopPropagation();
+                  workspacesService?.unpinSession?.(id).catch?.(() => {});
+                },
+              },
+              pinIcon,
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'isl-pinnedLocate',
+                title: copy.locate,
+                'aria-label': copy.locate,
+                onClick: (event) => {
+                  event.stopPropagation();
+                  // Locating also makes the session current. Open first so the
+                  // switch still happens when the list cannot show the row.
+                  uiWorkspaceService?.openSession(id);
+                  revealPinnedSession(id, workspaceId);
+                },
+              },
+              h(LocateGlyph),
+            ),
+          ),
         ),
       );
     }
@@ -2627,13 +2593,7 @@ window.__ModuleLoader__.load({
     }
 
     function WarningGlyph() {
-      return h(
-        'svg',
-        { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('path', { d: 'M8 2.4 14.2 13H1.8L8 2.4Z', stroke: 'currentColor', strokeWidth: 1.4, strokeLinejoin: 'round' }),
-        h('path', { d: 'M8 6.4v3', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
-        h('circle', { cx: 8, cy: 11.3, r: 0.9, fill: 'currentColor' }),
-      );
+      return h(IconWarningTriangleOutlineRegular, { size: 16 });
     }
 
     /** Amber bar at the top of the Islands page explaining the auto-disable. */
@@ -3130,15 +3090,13 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /**
+     * Settings navigation glyph for the Islands section. The host's own rows
+     * draw the medium weight at 16px (`navIcon()` in ui-settings-general); the
+     * stacked `layers` glyph reads as the floating islands the section styles.
+     */
     function IslandsSectionIcon({ size = 16 }) {
-      return h(
-        'svg',
-        { width: size, height: size, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-        h('rect', { x: 1.5, y: 1.5, width: 5.5, height: 5.5, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.3 }),
-        h('rect', { x: 9, y: 1.5, width: 5.5, height: 5.5, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.3 }),
-        h('rect', { x: 1.5, y: 9, width: 5.5, height: 5.5, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.3 }),
-        h('rect', { x: 9, y: 9, width: 5.5, height: 5.5, rx: 1.6, stroke: 'currentColor', strokeWidth: 1.3 }),
-      );
+      return h(IconLayersOutlineMedium, { size });
     }
 
     return {

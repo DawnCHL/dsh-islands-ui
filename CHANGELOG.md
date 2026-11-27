@@ -1,5 +1,25 @@
 # Changelog
 
+## 未发布
+
+### 界面
+
+- 皮肤自己的图标改为使用 DSH 原生图集 `@deepseek-ai/dsh-client-ui-primitives`（平台 seed 模块，与 `react` 同级，直接 `require` 即可）。原生图集已经有的字形一律不再自绘，按钮、菜单、设置页因此和 DSH 其余部分同一套线条与视觉重量，并且能吃到 `ui-theme` 的主题级图标替换。
+- 替换清单（自绘 → 原生）：顶栏侧栏开关、右栏开关 → `panel-left-outline`（右栏用 `scaleX(-1)` 镜像，与 DSH 自己的右栏收起按钮同一做法）；模型选择器图标 → `data-outline`（DSH 原生选择器用的同一字形）；勾选 / 折叠箭头 / 重置 / 下载 / 重启 → `check-outline` / `chevron-down-outline` / `refresh-outline`（重置与重启都用刷新箭头）/ `download-outline`；轨道上的自动化任务 → `clock-outline`；插件入口 → `plugin-pinwheel-outline`；其余面板回退图标 → `cordis-plugin-outline`；新建入口 → `plus-outline`；设置齿轮 → `settings-outline`；置顶 / 取消置顶回退 → `pin-fill`；兼容提示 → `warning-triangle-outline`；设置页分区图标 → `layers-outline`（medium，与原生设置导航行同规格）。
+- 删除被替换的旧画法：`PanelGlyph` / `RightPanelGlyph` / `ModelGlyph` / `ChevronGlyph` / `ResetGlyph` / `DownloadGlyph` / `RestartGlyph` / `ClockGlyph` / `PluginsGlyph` / `PlugGlyph` / `PlusGlyph` / `GearGlyph` / `PinGlyph` / `WarningGlyph` / `IslandsSectionIcon` 里的 `svg`/`path` 全部移除，只留原生组件调用。顺带修掉模板里三处同名 `CheckGlyph` 声明：内联拼接后是重复函数声明，此前只有最后一份生效，容易改错没有任何效果。
+- footer 折叠把手改为引用图集 sprite 的 `<use href="#dsw-icon-chevron-up-outline-regular">`（该控制器是纯 DOM 模块，没有 React，所以直接写 `<svg><use>`）。
+- 仍然自绘的只有图集没有的三个：`IslandsLogo`（品牌标记）、`HouseGlyph`（工作区首页）、`LocateGlyph`（置顶行定位准星）。
+- 置顶行的「取消置顶 / 定位」按钮改为和 DSH 原生会话行动作（`sidebar.workspaces.session.row.action`，`JoiKIa_rowActions` + `JoiKIa_iconButton`）同一套规格：两个按钮包进 `.isl-pinnedActions`，簇内 `gap: 13px`、按钮 `margin: -4px`，因此两枚图标之间的视觉间距由 18px 收到原生会话行的 15px，靠右时最后一枚按钮也像原生那样侵入行内边距 4px，不再在行尾多留一截。
+- 置顶项改为按 DSH 原生会话项的结构组织：`.isl-pinnedItem` 对应原生行外层 `_root_l6gf9_3`（`display: block`、`margin-top: 2px`，因此行距与原生的 34px 节奏一致）；行内补上原生 `.JoiKIa_slot` 的 16px 前置槽位，标题改为 `margin: 0 6px`，行自身改用「3px 透明行内边框 + 8px 内边距 + `background-clip: padding-box`」。结果是置顶行盒子、标题起点（62 / 95）与下方会话项完全对齐，悬停底色也和原生会话行一样从 3px 绘制内缩处开始；此前的 34px 伪缩进与 `.isl-pinned` 的 4px 横向内边距一并去掉。
+
+### 兼容性
+
+- 新增 `test/icons.test.mjs`：锁定「哪些字形必须走原生图集」「哪三个允许自绘」「右栏镜像」「footer sprite 引用」，以及内联 `svg` 站点数量，避免后续改动又把图标画回本地。
+
+### 文档
+
+- `docs/host-contracts.md` 新增「图标」一节：说明原生图集是平台级依赖、不进 `dsh.client.external`，sprite 的符号命名与 `currentColor` / 主题替换的关系，以及三个自绘例外的理由。
+
 ## 1.2.7 — 2026-11-24
 
 ### 界面

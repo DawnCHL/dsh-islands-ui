@@ -417,8 +417,14 @@ export function installFooterPanel() {
       handle = document.createElement('button');
       handle.type = 'button';
       handle.className = FOOTER_HANDLE_CLASS;
+      // The product icon sprite spends one symbol per glyph; referencing it
+      // keeps this affordance on the same artwork (and the same theme icon
+      // replacements) as every other chevron in the app. The controller is a
+      // plain DOM module with no React, so it writes the same `<svg><use>`
+      // shape the primitives components render: the symbol carries the
+      // viewBox, so the outer element only sets the pixel size.
       handle.innerHTML =
-        '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5 5 3.5l3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        '<svg width="12" height="12" aria-hidden="true"><use href="#dsw-icon-chevron-up-outline-regular"></use></svg>';
       handle.addEventListener('click', onClick);
       handle.hidden = true;
     }
