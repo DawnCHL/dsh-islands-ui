@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 1.3.0 — 2026-11-30
 
 ### 工作区图标
 
@@ -15,7 +15,7 @@
 ### 界面
 
 - 设置页改为分层结构：皮肤开关单列一张卡片；下方分为「基础设置」（强调色、覆写模型选择器）、「输入设置」（平滑输入光标）、「图标设置」（统一工作区图标）三组，组标题带强调色竖条，组间用一条发丝线分隔，减少在长配置里找功能的成本。
-- 设置页顶部元信息行新增 Islands UI 实际安装版本：构建时从 `package.json` 的 `version` 注入 `client.js`，页面只读展示（例如 `1.2.7`），不参与交互。
+- 设置页顶部元信息行新增 Islands UI 实际安装版本：构建时从 `package.json` 的 `version` 注入 `client.js`，页面只读展示（例如 `1.3.0`），不参与交互。
 - 置顶栏的折叠箭头从标题左侧移到标题右侧：标题成为第一个子项，文字从行首左对齐；箭头、标题、计数仍共用 32px 行与 6px 间距，计数继续靠右。
 - 皮肤自己的图标改为使用 DSH 原生图集 `@deepseek-ai/dsh-client-ui-primitives`（平台 seed 模块，与 `react` 同级，直接 `require` 即可）。原生图集已经有的字形一律不再自绘，按钮、菜单、设置页因此和 DSH 其余部分同一套线条与视觉重量，并且能吃到 `ui-theme` 的主题级图标替换。
 - 替换清单（自绘 → 原生）：顶栏侧栏开关、右栏开关 → `panel-left-outline`（右栏用 `scaleX(-1)` 镜像，与 DSH 自己的右栏收起按钮同一做法）；模型选择器图标 → `data-outline`（DSH 原生选择器用的同一字形）；勾选 / 折叠箭头 / 重置 / 下载 / 重启 → `check-outline` / `chevron-down-outline` / `refresh-outline`（重置与重启都用刷新箭头）/ `download-outline`；轨道上的自动化任务 → `clock-outline`；插件入口 → `plugin-pinwheel-outline`；其余面板回退图标 → `cordis-plugin-outline`；新建入口 → `plus-outline`；设置齿轮 → `settings-outline`；置顶 / 取消置顶回退 → `pin-fill`；兼容提示 → `warning-triangle-outline`；设置页分区图标 → `layers-outline`（medium，与原生设置导航行同规格）。
