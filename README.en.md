@@ -79,7 +79,7 @@ Everything happens in the interface layer. Rail ordering, the pinned shelf and t
 | Canvas | Solid `#f7f7f7` (dark `#0f1012`), opaque, no blur |
 | Islands | White / dark-gray surfaces, 16–20px radius, 1px hairline, no shadows |
 | Spacing | 5px between every island, including the bottom panel |
-| Top bar | 40px window strip hosting the conversation tools and the right-panel toggle; macOS clears the traffic lights, Linux starts at 8px below the native title bar. Windows renders no island top bar: the caption row keeps the native sidebar toggle and the right-hand tools stay in the conversation header |
+| Top bar | 40px window strip hosting the conversation tools and the right-panel toggle; macOS clears the traffic lights, Linux starts at 8px below the native title bar, and a browser (web profile) has no window chrome, so the collapse control lines up with the workspace island's column. Windows renders no island top bar: the caption row keeps the native sidebar toggle and the right-hand tools stay in the conversation header |
 | Accent | Brand blue by default; purple / green / orange / pink / red presets or any custom color |
 | Model selector | DSH's native popup is used by default, keeping native rows such as agent team collaboration; enable the Islands model / reasoning menu in Settings to override it |
 | Caret | The conversation composer uses a smooth caret: it glides along a line, jumps to the next one, and follows the accent color; it can be turned off in settings |
@@ -95,6 +95,8 @@ Everything happens in the interface layer. Rail ordering, the pinned shelf and t
 | Linux | 🟡 Native window decorations, not tested |
 
 Windows uses DSH's native title bar instead of the plugin's 40px top bar; the workspace collapses from the native sidebar button in the top-left corner, while the right-panel toggle and conversation tools stay in DSH's native conversation header. macOS and Linux use the 40px top bar; Linux window decorations vary by desktop environment.
+
+A browser has no window chrome and no traffic lights to clear: the skin marks `<html>` with `data-islands-web` and the top bar's left lead becomes the rail, its two 5px gutters and the workspace island's 6px row inset, which lands the collapse control over the island's first row instead of the window corner. A desktop shell (`dsh-app:` protocol plus a `dshDesktop` bridge) never writes the mark, so the macOS / Linux / Windows top bar is untouched.
 
 When reporting an issue, please include your OS, DSH version, window size and a screenshot.
 

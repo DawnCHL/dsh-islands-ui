@@ -48,6 +48,13 @@ window.__ModuleLoader__.load({
     /*__PLUGIN_VERSION__*/
     const CSS = '__ISLANDS_CSS__';
 
+    // The top bar's left lead is window chrome: on the desktop it clears the
+    // traffic lights, in a browser there is nothing to clear. `data-platform`
+    // answers that only for the shells that write it, so the browser surface is
+    // marked explicitly, before the stylesheet below lands, and the bar's first
+    // paint is already on the right side of the question.
+    markSurface();
+
     const ATTRIBUTE = SKIN_ATTR;
     const STORAGE_KEY = 'dsh-islands-ui:enabled';
     const WORKSPACE_ATTR = 'data-islands-workspace-collapsed';

@@ -2,7 +2,8 @@
    Islands UI · 15 top bar
    A window-chrome strip above the three islands on platforms that need one.
    It clears the macOS traffic lights and docks the header tools; Windows
-   renders neither, using its native caption row and conversation header.
+   renders neither, using its native caption row and conversation header. A
+   browser has no chrome to clear and borrows the island grid instead.
    ========================================================================== */
 
 /* Registered even when the skin is off; the base rule keeps it out of the way. */
@@ -40,17 +41,29 @@ body[data-islands-ui] .isl-topbarLead {
   display: none;
 }
 
-html[data-platform='darwin'] body[data-islands-ui] .isl-topbar {
+/* The traffic-light lead replaces the browser lead instead of stacking with
+   it: a page that reports both darwin and a browser surface takes the browser
+   branch, and a shell — which never carries the mark — keeps this one. */
+html[data-platform='darwin']:not([data-islands-web]) body[data-islands-ui] .isl-topbar {
   padding-left: 88px;
 }
 
-html[data-platform='darwin'] body[data-islands-ui] .isl-topbarLead {
+html[data-platform='darwin']:not([data-islands-web]) body[data-islands-ui] .isl-topbarLead {
   position: absolute;
   inset: 0 auto 0 0;
   display: block;
   width: 88px;
   pointer-events: auto;
   -webkit-app-region: drag;
+}
+
+/* A browser window has no chrome to clear, so the bar starts on the island
+   grid instead of the window corner: the rail, its two gutters and the
+   workspace island's own row inset place the toggle over the browser's first
+   row, the same relationship the desktop keeps after the traffic lights. Only
+   the browser surface carries the mark, so no shell layout changes. */
+html[data-islands-web] body[data-islands-ui] .isl-topbar {
+  padding-left: calc(var(--isl-gap) * 2 + var(--isl-rail-width) + 6px);
 }
 
 body[data-islands-ui] .isl-topbarDrag {

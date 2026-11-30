@@ -25,9 +25,19 @@
 - 置顶行的「取消置顶 / 定位」按钮改为和 DSH 原生会话行动作（`sidebar.workspaces.session.row.action`，`JoiKIa_rowActions` + `JoiKIa_iconButton`）同一套规格：两个按钮包进 `.isl-pinnedActions`，簇内 `gap: 13px`、按钮 `margin: -4px`，因此两枚图标之间的视觉间距由 18px 收到原生会话行的 15px，靠右时最后一枚按钮也像原生那样侵入行内边距 4px，不再在行尾多留一截。
 - 置顶项改为按 DSH 原生会话项的结构组织：`.isl-pinnedItem` 对应原生行外层 `_root_l6gf9_3`（`display: block`、`margin-top: 2px`，因此行距与原生的 34px 节奏一致）；行内补上原生 `.JoiKIa_slot` 的 16px 前置槽位，标题改为 `margin: 0 6px`，行自身改用「3px 透明行内边框 + 8px 内边距 + `background-clip: padding-box`」。结果是置顶行盒子、标题起点（62 / 95）与下方会话项完全对齐，悬停底色也和原生会话行一样从 3px 绘制内缩处开始；此前的 34px 伪缩进与 `.isl-pinned` 的 4px 横向内边距一并去掉。
 
+### 浏览器顶栏
+
+- 修复浏览器（web profile）下顶栏「折叠工作区」按钮的位置：它此前贴在窗口左上角、压在 48px 轨道列上方，与桌面端「按钮落在工作区岛上方」的关系不一致。
+- 根因是顶栏的左侧留白只认识 `html[data-platform='darwin']` 的 88px；web 端宿主不写 `data-platform`，于是回退到共用规则的 8px。
+- 皮肤现在在页面加载时显式判断表面：`http(s)` 且没有 `dshDesktop` 桥时把标记写到 `<html data-islands-web>`（`src/host/runtime.js` 的 `isBrowserSurface` / `markSurface`），并在样式表注入之前完成，首帧就是正确位置。
+- `15-topbar.css` 新增一条以该标记为条件的规则：左侧留白改为 `calc(var(--isl-gap) * 2 + var(--isl-rail-width) + 6px)`，即轨道 + 两段 5px 内缩 + 工作区岛的 6px 行距，按钮与岛内第一行左对齐。
+- macOS 的两条规则（88px 留白、88px 红绿灯拖拽条）改为 `html[data-platform='darwin']:not([data-islands-web])`：桌面与浏览器两条分支从此互斥。即便宿主将来在浏览器里也写 `data-platform='darwin'`，也不会出现「留白取 64px、拖拽条却是 88px」的自相矛盾。
+- 桌面端（macOS / Windows / Linux）不受影响：桌面壳走 `dsh-app:` 协议且带 `dshDesktop` 桥，永远不会写入该标记；macOS 的 88px 红绿灯让位、Linux 的 8px 起始、Windows 不渲染顶栏这三条规则都原样保留。
+
 ### 兼容性
 
 - 与 `dsh-workspace-icons` 二选一：两者都会装饰工作区行的前置文件夹格，同时启用会争用同一个位置（README 的兼容性一节已注明）。
+- 新增 `test/browser-topbar.test.mjs`：锁定浏览器表面的判定（协议与桌面桥必须同时符合）、标记的写入/清除，以及样式契约——`src/*.css` 里只有一条正向规则读取该标记（顶栏左侧留白），macOS 两条规则以 `:not([data-islands-web])` 显式互斥，桌面端的 88px 与共用 8px 未被改动。
 - 新增 `test/pinned-header.test.mjs`：锁定置顶栏「标题 → 折叠箭头 → 计数」的 DOM 顺序，防止箭头又跑回标题左侧。
 - 新增 `test/workspace-icons.test.mjs`：锁定 Lucide 数据形状与 69 个名称、存储白名单、`workspace:.*` 行键解析、`workspace-folder` 部件、右键贡献的 target / order、两种语言的文案，以及「只有皮肤标记才隐藏原生文件夹」的样式契约。
 - 新增 `test/icons.test.mjs`：锁定「哪些字形必须走原生图集」「哪三个允许自绘」「右栏镜像」「footer sprite 引用」，以及内联 `svg` 站点数量，避免后续改动又把图标画回本地。

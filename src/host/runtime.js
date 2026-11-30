@@ -20,6 +20,8 @@
 
 export const PART_ATTR = 'data-islands-part';
 export const SKIN_ATTR = 'data-islands-ui';
+/** Marks <html> on the browser surface (see `isBrowserSurface`). */
+export const SURFACE_ATTR = 'data-islands-web';
 
 /** Host promises, never hashed class names. */
 export const HOST = Object.freeze({
@@ -518,4 +520,35 @@ export function installParts() {
       element.removeAttribute(PART_ATTR);
     }
   };
+}
+
+/**
+ * Whether the page is the browser surface rather than the desktop shell.
+ *
+ * The desktop shell serves this UI from its own `dsh-app:` protocol and gives
+ * the page a `dshDesktop` bridge; a browser serving the same UI over http(s)
+ * has neither. Both halves are read together: the top bar's left lead is a
+ * window-chrome question, and a shell that changes either mark must not
+ * silently inherit the browser one.
+ */
+export function isBrowserSurface({ protocol, bridge }) {
+  const served = protocol === 'http:' || protocol === 'https:';
+  const bridged = bridge !== undefined && bridge !== null;
+  return served && !bridged;
+}
+
+/**
+ * Write the surface mark onto <html>, where the stylesheet reads it, and
+ * report the answer. Idempotent, so it can run again after a shell reload.
+ */
+export function markSurface(win = typeof window === 'undefined' ? null : window) {
+  const root = win?.document?.documentElement ?? null;
+  if (root === null) return false;
+  const browser = isBrowserSurface({
+    protocol: win.location?.protocol ?? '',
+    bridge: win.dshDesktop,
+  });
+  if (browser) root.setAttribute(SURFACE_ATTR, '');
+  else root.removeAttribute(SURFACE_ATTR);
+  return browser;
 }
