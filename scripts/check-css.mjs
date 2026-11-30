@@ -25,6 +25,7 @@ const parts = new Set(partNames());
 const hostAttributes = new Set(HOST_ATTRIBUTES);
 const ownAttributes = new Set([
   'data-islands-ui',
+  'data-islands-web',
   'data-islands-part',
   'data-islands-workspace-collapsed',
   'data-islands-footer-collapsed',
