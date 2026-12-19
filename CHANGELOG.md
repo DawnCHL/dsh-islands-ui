@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.2 — 2026-12-19
+
+### 兼容性
+
+- 修复 Islands UI 展开时，`ds-harness-remote` 的 compact 入口与 DS Bot 设置行在 48px 窄栏里横向溢出、被裁切的问题：DS Bot 接管 `sidebar.settings` 后把宿主的 `triggerRow` 换成自己的 `.bt-settings-row`，皮肤 walker 无法给它 `settings-trigger-row` 标记，而宿主仍上报 `wide=true`，Remote 于是把带文字、更新后缀和独立退出按钮的宽版账号入口 portal 进这个 48px 座位。
+- `src/60-peers.css` 新增 DS Bot / ds-harness-remote 的 peer 兼容段：把 `.bt-settings-row` 与原生 `settings-trigger-row` 一起归一化为 36px 竖向窄栏；Remote 未连接时为 36×36 居中图标，已连接时为 36×36 状态图标 + 下方 36px 宽的退出入口。账号标签用 sr-only 方式隐藏、保留无障碍名称，退出按钮保持可见可点。规则只在 `body[data-islands-ui]` 的 `settings-area` 内生效，不影响工作区宽底栏里的 Remote 入口。
+- 新增 `test/remote-rail-entry.test.mjs`（4 项）：锁定第三方选择器只作用于窄栏设置区、DS Bot 行与原生行同时归一化、compact 入口为 36px 居中方块，以及 active 态的竖排退出入口与无障碍文字。
+- 重新构建 `client.js`，注入 1.3.2 版本号。
+
 ## 1.3.1 — 2026-12-13
 
 ### 兼容性
