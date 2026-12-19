@@ -52,3 +52,132 @@ body[data-islands-ui] [data-dsh-bottom-panel] > [class*='bottomResize'] {
   top: calc(-1px - var(--isl-gap));
   height: 10px;
 }
+
+/* ds-harness-remote: its compact entry portals into the settings trigger row.
+   Under Islands that row stays in the rail while the host still reports
+   `wide=true` for the workspace footer, so Remote mounts its wide account
+   entry here, including the label and the separate exit button. The native
+   host row carries a part mark; DS Bot replaces it with its own flat class
+   names, which the walker intentionally does not guess at. Normalize that
+   alternate row here and fold only the Remote portal into a centred rail
+   tile, keeping its text available to assistive technology. The footer's own
+   `.dshRemoteSidebarEntry` (without `.isAccountRow`) keeps the wide label and
+   update layout. */
+body[data-islands-ui] [data-islands-part~='settings-area'] .bt-settings-row {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 4px 0 2px;
+  padding: 0;
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) > span:has(> :is(.dshRemoteAccountEntry, .dshRemoteSidebarEntry.isAccountRow)) {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 0;
+  max-width: 36px;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteAccountEntry {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteAccountEntry .dshRemoteAccountEntryButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--isl-radius-md);
+}
+
+/* While Remote is active its icon is a status tile and the exit button is the
+   only way back. Stack them so the exit stays operable without widening the
+   rail or replacing either control with a decorative icon. */
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteSidebarEntry.isAccountRow {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 0;
+  max-width: 36px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteSidebarEntry.isAccountRow .dshRemoteModeButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 0;
+  max-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--isl-radius-md);
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteSidebarEntry.isAccountRow :is(.dshRemoteSidebarLabel, .dshRemoteUpdateSuffix) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+body[data-islands-ui] [data-islands-part~='settings-area'] :is([data-islands-part~='settings-trigger-row'], .bt-settings-row) .dshRemoteSidebarEntry.isAccountRow .dshRemoteExitLink {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 0;
+  height: auto;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 0;
+  border-radius: var(--isl-radius-sm);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
