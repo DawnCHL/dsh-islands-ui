@@ -7,7 +7,7 @@
 | 1.x | ✅ |
 | < 1.0 | ❌ |
 
-The skin targets DeepSeek Harness `0.2.2-rc.1` and up across the `0.2.x` and `0.3.x` lines declared in `engines.dsh` / `dsh.compatibility.dsh` (`>=0.2.2-rc.1 <0.4.0-0`); `0.3.0-rc.1` is verified.
+The skin requires DeepSeek Harness `>=0.2.2-rc.1` (prereleases included). Only a minimum is declared — there is no upper bound — so newer DSH releases are not rejected by version number; compatibility is enforced at runtime by DOM contract probing. The loader reads `engines.dsh`; the same range is mirrored in `dsh.engines.dsh` and `dsh.compatibility.dsh` for store metadata. `0.4.0-rc.1` is verified.
 
 ## Reporting a vulnerability
 
