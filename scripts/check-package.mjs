@@ -43,6 +43,15 @@ check(Array.isArray(pkg.keywords) && pkg.keywords.includes('theme'), 'keywords m
 check(pkg.engines?.node !== undefined, 'engines.node is required');
 check(typeof pkg.engines?.dsh === 'string', 'engines.dsh is required for plugin-manager compatibility checks');
 check(typeof pkg.dsh?.compatibility?.dsh === 'string', 'dsh.compatibility.dsh is required for store listings');
+const dshRange = pkg.engines?.dsh;
+// An upper bound makes DSH refuse the whole bundle on every new release line;
+// compatibility is guarded at runtime by the contract gate instead.
+check(
+  typeof dshRange === 'string' && dshRange.startsWith('>=') && !dshRange.includes('<'),
+  'engines.dsh must be a lower-bound-only range (for example ">=0.2.2-rc.1"); do not set an upper bound',
+);
+check(pkg.dsh?.engines?.dsh === dshRange, 'dsh.engines.dsh must match engines.dsh');
+check(pkg.dsh?.compatibility?.dsh === dshRange, 'dsh.compatibility.dsh must match engines.dsh');
 check(pkg.publishConfig?.registry === 'https://registry.npmjs.org/', 'publishConfig.registry must be npmjs (the local npm mirror is read-only)');
 
 /* ---- DSH manifest -------------------------------------------------------- */

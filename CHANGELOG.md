@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.3 — 2026-12-28
+
+### 兼容性
+
+- `engines.dsh` 改为只声明下限 `>=0.2.2-rc.1`，不再设置版本上界：DSH 0.4 及以后的版本不会再被版本声明挡住，不必每发一个新版本就跟着抬上界。DSH 的兼容性判定使用 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })`，`0.4.0-rc.1` 这类预发布版本会被正常接受；低于 `0.2.2-rc.1` 的版本仍然拒绝加载。
+- 兼容性继续由运行时契约探测负责（`data-slot` / `data-phase` / `data-composer-card` 等稳定属性 + 兼容门禁）：界面结构变化时皮肤自动停用并提示，而不是在加载前按版本号拒绝整个 bundle。
+- 0.4.0-rc.1 实测：插件包正常加载，浮岛界面完整；**设置 → Islands UI** 正常显示，并报告 DSH `0.4.0-rc.1`、侧栏结构「滚动容器」、Islands UI 版本 `1.3.3`。
+- `dsh.engines.dsh` 与 `dsh.compatibility.dsh` 同步为同一下限写法。DSH 加载判定只读顶层 `engines.dsh`，后两处仅作描述，但保持一致以免误改；`scripts/check-package.mjs` 新增门禁：三处必须一致，且 `engines.dsh` 只允许下限写法。
+
+### 文档
+
+- README 中英文版、`SECURITY.md` 的版本说明改为「需要 DSH `>=0.2.2-rc.1`，不设上界」，顶部徽章由 `0.2.2-rc.1–0.3.0-rc.1` 改为 `0.2.2-rc.1+`；issue 模板的 DSH 版本占位符更新为 `0.4.0-rc.1`。
+- 重新构建 `client.js`，注入 1.3.3 版本号。
+
 ## 1.3.2 — 2026-12-19
 
 ### 兼容性
